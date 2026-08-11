@@ -1,0 +1,24 @@
+{
+  "name": "joblink-africa",
+  "version": "1.0.0",
+  "description": "Plateforme de recrutement agricole en Afrique",
+  "main": "backend-starter.js",
+  "scripts": {
+    "start": "node backend-starter.js",
+    "dev": "nodemon backend-starter.js"
+  },
+  "keywords": ["agriculture", "recrutement", "Afrique"],
+  "author": "JobLink Africa",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "bcrypt": "^5.1.0",
+    "jsonwebtoken": "^9.0.0",
+    "pg": "^8.8.0"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.20"
+  }
+}
