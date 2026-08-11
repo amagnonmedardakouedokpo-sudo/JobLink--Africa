@@ -1,0 +1,731 @@
+import React, { createContext, useContext, useState } from 'react';
+import { Globe, LogOut, Menu, X } from 'lucide-react';
+
+// ============= TRANSLATIONS =============
+const translations = {
+  fr: {
+    // Navigation
+    nav_signin: 'Se connecter',
+    nav_signup: 'Créer un compte',
+    
+    // Home Page
+    home_title: 'JOBLINK AFRICA',
+    home_tagline: 'Le recrutement agricole en Afrique.',
+    home_description: 'Trouvez les talents agricoles dont votre exploitation a besoin, ou trouvez l\'opportunité qui correspond à votre expérience.',
+    home_job_seeker: 'Je cherche un emploi',
+    home_employer: 'Je cherche un professionnel',
+    
+    // Account Type Selection
+    select_role: 'Choisissez votre rôle',
+    job_seeker: 'Professionnel Agricole',
+    job_seeker_desc: 'Je cherche un emploi dans l\'agriculture et l\'élevage',
+    employer: 'Promoteur / Exploitant',
+    employer_desc: 'Je cherche des talents pour ma ferme ou entreprise agricole',
+    continue: 'Continuer',
+    back: 'Retour',
+    
+    // Sign Up
+    signup_title: 'Créer un compte',
+    email: 'Adresse email',
+    password: 'Mot de passe',
+    confirm_password: 'Confirmer le mot de passe',
+    first_name: 'Prénom',
+    last_name: 'Nom',
+    company_name: 'Nom de l\'exploitation / entreprise',
+    phone: 'Téléphone',
+    country: 'Pays',
+    terms: 'J\'accepte les conditions d\'utilisation',
+    signup_button: 'Créer mon compte',
+    have_account: 'Vous avez déjà un compte?',
+    signin_link: 'Se connecter',
+    
+    // Sign In
+    signin_title: 'Se connecter',
+    signin_button: 'Se connecter',
+    no_account: 'Vous n\'avez pas de compte?',
+    signup_link: 'Créer un compte',
+    
+    // Messages
+    welcome: 'Bienvenue sur JobLink Africa',
+    logout: 'Déconnexion',
+  },
+  en: {
+    // Navigation
+    nav_signin: 'Sign In',
+    nav_signup: 'Sign Up',
+    
+    // Home Page
+    home_title: 'JOBLINK AFRICA',
+    home_tagline: 'Agricultural recruitment across Africa.',
+    home_description: 'Find the agricultural talents your operation needs, or find the opportunity that matches your experience.',
+    home_job_seeker: 'I\'m looking for a job',
+    home_employer: 'I\'m looking for professionals',
+    
+    // Account Type Selection
+    select_role: 'Choose your role',
+    job_seeker: 'Agricultural Professional',
+    job_seeker_desc: 'I\'m looking for a job in agriculture and livestock',
+    employer: 'Promoter / Farm Operator',
+    employer_desc: 'I\'m looking for talents for my farm or agricultural business',
+    continue: 'Continue',
+    back: 'Back',
+    
+    // Sign Up
+    signup_title: 'Create an account',
+    email: 'Email address',
+    password: 'Password',
+    confirm_password: 'Confirm password',
+    first_name: 'First name',
+    last_name: 'Last name',
+    company_name: 'Farm / Company name',
+    phone: 'Phone',
+    country: 'Country',
+    terms: 'I accept the terms of use',
+    signup_button: 'Create my account',
+    have_account: 'Already have an account?',
+    signin_link: 'Sign in',
+    
+    // Sign In
+    signin_title: 'Sign In',
+    signin_button: 'Sign In',
+    no_account: 'Don\'t have an account?',
+    signup_link: 'Create one',
+    
+    // Messages
+    welcome: 'Welcome to JobLink Africa',
+    logout: 'Logout',
+  }
+};
+
+// ============= LANGUAGE CONTEXT =============
+const LanguageContext = createContext();
+
+const LanguageProvider = ({ children }) => {
+  const [language, setLanguage] = useState('fr');
+  
+  const t = (key) => translations[language][key] || key;
+  
+  const toggleLanguage = () => {
+    setLanguage(language === 'fr' ? 'en' : 'fr');
+  };
+  
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, t, toggleLanguage }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+};
+
+const useLanguage = () => useContext(LanguageContext);
+
+// ============= COMPONENTS =============
+
+// Language Selector
+const LanguageSelector = () => {
+  const { language, toggleLanguage } = useLanguage();
+  return (
+    <button
+      onClick={toggleLanguage}
+      className="flex items-center gap-2 px-3 py-2 rounded-lg border border-green-600 text-green-700 hover:bg-green-50 transition font-medium text-sm"
+    >
+      <Globe size={16} />
+      <span className="font-bold">{language.toUpperCase()}</span>
+      <span className="text-gray-400">|</span>
+      <span className="font-bold text-gray-400">{language === 'fr' ? 'EN' : 'FR'}</span>
+    </button>
+  );
+};
+
+// Navigation Bar
+const NavBar = ({ onSignIn, onSignUp }) => {
+  const { t } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
+  
+  return (
+    <nav className="bg-white shadow-sm sticky top-0 z-50">
+      <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+        {/* Logo */}
+        <div className="flex items-center gap-2">
+          <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
+            <span className="text-white font-bold text-lg">🌾</span>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-gray-900">JOBLINK</h1>
+            <p className="text-xs text-green-600 font-medium">AFRICA</p>
+          </div>
+        </div>
+        
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex items-center gap-4">
+          <LanguageSelector />
+          <button
+            onClick={onSignIn}
+            className="px-4 py-2 text-green-700 font-medium hover:bg-green-50 rounded-lg transition"
+          >
+            {t('nav_signin')}
+          </button>
+          <button
+            onClick={onSignUp}
+            className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition"
+          >
+            {t('nav_signup')}
+          </button>
+        </div>
+        
+        {/* Mobile Menu Toggle */}
+        <div className="md:hidden flex items-center gap-2">
+          <LanguageSelector />
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="p-2 text-gray-700"
+          >
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+      </div>
+      
+      {/* Mobile Navigation */}
+      {menuOpen && (
+        <div className="md:hidden border-t border-gray-200">
+          <div className="px-4 py-3 space-y-2">
+            <button
+              onClick={() => { onSignIn(); setMenuOpen(false); }}
+              className="w-full px-4 py-2 text-green-700 font-medium hover:bg-green-50 rounded-lg transition text-left"
+            >
+              {t('nav_signin')}
+            </button>
+            <button
+              onClick={() => { onSignUp(); setMenuOpen(false); }}
+              className="w-full px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition"
+            >
+              {t('nav_signup')}
+            </button>
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+// Home Page
+const HomePage = ({ onJobSeekerClick, onEmployerClick }) => {
+  const { t } = useLanguage();
+  
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-amber-50">
+      {/* Hero Section */}
+      <div className="max-w-6xl mx-auto px-4 py-12 md:py-24">
+        <div className="text-center">
+          {/* Large Logo */}
+          <div className="flex justify-center mb-8">
+            <div className="w-20 h-20 bg-green-600 rounded-2xl flex items-center justify-center shadow-lg">
+              <span className="text-5xl">🌾</span>
+            </div>
+          </div>
+          
+          {/* Title */}
+          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+            {t('home_title')}
+          </h1>
+          
+          {/* Tagline */}
+          <p className="text-xl md:text-2xl text-green-600 font-semibold mb-6">
+            {t('home_tagline')}
+          </p>
+          
+          {/* Description */}
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-12">
+            {t('home_description')}
+          </p>
+          
+          {/* CTA Buttons */}
+          <div className="flex flex-col md:flex-row gap-4 justify-center mb-8">
+            <button
+              onClick={onJobSeekerClick}
+              className="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-8 rounded-lg transition shadow-lg hover:shadow-xl text-lg"
+            >
+              👨🏾‍🌾 {t('home_job_seeker')}
+            </button>
+            <button
+              onClick={onEmployerClick}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-lg transition shadow-lg hover:shadow-xl text-lg"
+            >
+              🏢 {t('home_employer')}
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Features Section */}
+      <div className="bg-white py-12 md:py-16 border-t border-gray-100">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Feature 1 */}
+            <div className="text-center">
+              <div className="text-4xl mb-4">🌍</div>
+              <h3 className="font-bold text-lg mb-2">Afrique</h3>
+              <p className="text-gray-600">Trouvez des opportunités dans toute l'Afrique</p>
+            </div>
+            
+            {/* Feature 2 */}
+            <div className="text-center">
+              <div className="text-4xl mb-4">🚜</div>
+              <h3 className="font-bold text-lg mb-2">Agriculture</h3>
+              <p className="text-gray-600">Spécialisé uniquement en agriculture et élevage</p>
+            </div>
+            
+            {/* Feature 3 */}
+            <div className="text-center">
+              <div className="text-4xl mb-4">📱</div>
+              <h3 className="font-bold text-lg mb-2">Mobile-First</h3>
+              <p className="text-gray-600">Accédez depuis votre téléphone, n'importe où</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Account Type Selection
+const AccountTypeSelector = ({ onJobSeekerSelect, onEmployerSelect, onBack }) => {
+  const { t } = useLanguage();
+  
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-amber-50">
+      <div className="max-w-2xl mx-auto px-4 py-12 md:py-24">
+        {/* Back Button */}
+        <button
+          onClick={onBack}
+          className="mb-8 text-green-600 hover:text-green-700 font-medium flex items-center gap-2"
+        >
+          ← {t('back')}
+        </button>
+        
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4 text-center">
+          {t('select_role')}
+        </h2>
+        
+        <div className="grid md:grid-cols-2 gap-6 mt-12">
+          {/* Job Seeker Option */}
+          <div
+            onClick={onJobSeekerSelect}
+            className="bg-white p-8 rounded-2xl border-2 border-gray-200 hover:border-green-600 cursor-pointer transition shadow-lg hover:shadow-xl"
+          >
+            <div className="text-5xl mb-4">👨🏾‍🌾</div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">
+              {t('job_seeker')}
+            </h3>
+            <p className="text-gray-600 mb-6">
+              {t('job_seeker_desc')}
+            </p>
+            <button className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition">
+              {t('continue')}
+            </button>
+          </div>
+          
+          {/* Employer Option */}
+          <div
+            onClick={onEmployerSelect}
+            className="bg-white p-8 rounded-2xl border-2 border-gray-200 hover:border-blue-600 cursor-pointer transition shadow-lg hover:shadow-xl"
+          >
+            <div className="text-5xl mb-4">🏢</div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">
+              {t('employer')}
+            </h3>
+            <p className="text-gray-600 mb-6">
+              {t('employer_desc')}
+            </p>
+            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition">
+              {t('continue')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Sign Up Form
+const SignUpForm = ({ accountType, onBack }) => {
+  const { t } = useLanguage();
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    confirmPassword: '',
+    firstName: '',
+    lastName: '',
+    companyName: '',
+    phone: '',
+    country: '',
+    termsAccepted: false,
+  });
+  
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
+  
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log('Account Type:', accountType);
+    console.log('Form Data:', formData);
+    alert(`${t('welcome')} (${accountType})`);
+  };
+  
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-amber-50">
+      <div className="max-w-xl mx-auto px-4 py-12">
+        {/* Back Button */}
+        <button
+          onClick={onBack}
+          className="mb-8 text-green-600 hover:text-green-700 font-medium flex items-center gap-2"
+        >
+          ← {t('back')}
+        </button>
+        
+        <div className="bg-white rounded-2xl shadow-lg p-8 md:p-10">
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            {t('signup_title')}
+          </h2>
+          <p className="text-gray-600 mb-8">
+            {accountType === 'job_seeker' ? t('job_seeker') : t('employer')}
+          </p>
+          
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Email */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('email')}
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                required
+              />
+            </div>
+            
+            {/* First Name */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('first_name')}
+              </label>
+              <input
+                type="text"
+                name="firstName"
+                value={formData.firstName}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                required
+              />
+            </div>
+            
+            {/* Last Name */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('last_name')}
+              </label>
+              <input
+                type="text"
+                name="lastName"
+                value={formData.lastName}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                required
+              />
+            </div>
+            
+            {/* Company Name (if employer) */}
+            {accountType === 'employer' && (
+              <div>
+                <label className="block text-gray-700 font-medium mb-2">
+                  {t('company_name')}
+                </label>
+                <input
+                  type="text"
+                  name="companyName"
+                  value={formData.companyName}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                  required
+              />
+              </div>
+            )}
+            
+            {/* Phone */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('phone')}
+              </label>
+              <input
+                type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                required
+              />
+            </div>
+            
+            {/* Country */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('country')}
+              </label>
+              <input
+                type="text"
+                name="country"
+                value={formData.country}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                placeholder="Bénin, Sénégal, Kenya..."
+                required
+              />
+            </div>
+            
+            {/* Password */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('password')}
+              </label>
+              <input
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                required
+              />
+            </div>
+            
+            {/* Confirm Password */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('confirm_password')}
+              </label>
+              <input
+                type="password"
+                name="confirmPassword"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                required
+              />
+            </div>
+            
+            {/* Terms Checkbox */}
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                name="termsAccepted"
+                checked={formData.termsAccepted}
+                onChange={handleChange}
+                className="w-5 h-5 border border-gray-300 rounded focus:outline-none cursor-pointer"
+                required
+              />
+              <label className="text-gray-700">
+                {t('terms')}
+              </label>
+            </div>
+            
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition mt-6"
+            >
+              {t('signup_button')}
+            </button>
+          </form>
+          
+          {/* Sign In Link */}
+          <p className="text-center text-gray-600 mt-6">
+            {t('have_account')} {' '}
+            <button className="text-green-600 hover:text-green-700 font-medium">
+              {t('signin_link')}
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Sign In Form
+const SignInForm = ({ onBack }) => {
+  const { t } = useLanguage();
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
+  
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+  
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    console.log('Sign In:', formData);
+    alert(`${t('welcome')}`);
+  };
+  
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-amber-50">
+      <div className="max-w-xl mx-auto px-4 py-12">
+        {/* Back Button */}
+        <button
+          onClick={onBack}
+          className="mb-8 text-green-600 hover:text-green-700 font-medium flex items-center gap-2"
+        >
+          ← {t('back')}
+        </button>
+        
+        <div className="bg-white rounded-2xl shadow-lg p-8 md:p-10">
+          <h2 className="text-3xl font-bold text-gray-900 mb-8">
+            {t('signin_title')}
+          </h2>
+          
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Email */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('email')}
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                required
+              />
+            </div>
+            
+            {/* Password */}
+            <div>
+              <label className="block text-gray-700 font-medium mb-2">
+                {t('password')}
+              </label>
+              <input
+                type="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-green-600"
+                required
+              />
+            </div>
+            
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition mt-6"
+            >
+              {t('signin_button')}
+            </button>
+          </form>
+          
+          {/* Sign Up Link */}
+          <p className="text-center text-gray-600 mt-6">
+            {t('no_account')} {' '}
+            <button className="text-green-600 hover:text-green-700 font-medium">
+              {t('signup_link')}
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============= MAIN APP =============
+export default function JobLinkAfrica() {
+  const [currentPage, setCurrentPage] = useState('home');
+  const [accountType, setAccountType] = useState(null);
+  
+  const handleJobSeekerClick = () => {
+    setAccountType('job_seeker');
+    setCurrentPage('account-type');
+  };
+  
+  const handleEmployerClick = () => {
+    setAccountType('employer');
+    setCurrentPage('account-type');
+  };
+  
+  const handleJobSeekerSelect = () => {
+    setAccountType('job_seeker');
+    setCurrentPage('signup');
+  };
+  
+  const handleEmployerSelect = () => {
+    setAccountType('employer');
+    setCurrentPage('signup');
+  };
+  
+  const handleBack = () => {
+    setCurrentPage('home');
+    setAccountType(null);
+  };
+  
+  const handleSignIn = () => {
+    setCurrentPage('signin');
+  };
+  
+  const handleSignUp = () => {
+    setCurrentPage('account-type');
+  };
+  
+  return (
+    <LanguageProvider>
+      <div className="min-h-screen bg-white font-sans">
+        {/* Navigation Bar */}
+        <NavBar onSignIn={handleSignIn} onSignUp={handleSignUp} />
+        
+        {/* Pages */}
+        {currentPage === 'home' && (
+          <HomePage
+            onJobSeekerClick={handleJobSeekerClick}
+            onEmployerClick={handleEmployerClick}
+          />
+        )}
+        
+        {currentPage === 'account-type' && (
+          <AccountTypeSelector
+            onJobSeekerSelect={handleJobSeekerSelect}
+            onEmployerSelect={handleEmployerSelect}
+            onBack={handleBack}
+          />
+        )}
+        
+        {currentPage === 'signup' && (
+          <SignUpForm
+            accountType={accountType}
+            onBack={handleBack}
+          />
+        )}
+        
+        {currentPage === 'signin' && (
+          <SignInForm onBack={handleBack} />
+        )}
+        
+        {/* Footer */}
+        <footer className="bg-gray-900 text-white py-8 mt-12">
+          <div className="max-w-6xl mx-auto px-4 text-center">
+            <p className="mb-2">© 2024 JobLink Africa. Tous droits réservés.</p>
+            <p className="text-gray-400 text-sm">Agricultural recruitment across Africa.</p>
+          </div>
+        </footer>
+      </div>
+    </LanguageProvider>
+  );
+}
